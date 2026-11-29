@@ -17,13 +17,8 @@ platforms:
     build-for: [arm64]
 
 plugs:
-  tailscale-oauth-app:
+  auth-key:
     interface: secret
-
-slots:
-  tailscale-auth:
-    interface: tunnel
-    endpoint: 127.0.0.1:8765
 
 parts:
   tailscale:

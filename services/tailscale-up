@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CRED_FILE="${CREDENTIALS_DIRECTORY:-}/tailscale.auth-key"
+
+if [[ -s "$CRED_FILE" ]]; then
+  exec /usr/bin/tailscale up --auth-key="file:${CRED_FILE}" "$@"
+fi
+
+exit 0

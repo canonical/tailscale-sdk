@@ -2,15 +2,13 @@
 
 set -euo pipefail
 
-# Stop the daemon before replacing its state, even if it started early.
-# Starting it here lets the dependency graph decide what happens next:
-# tailscale-auth.service's ExecCondition asks whether login is needed and
-# skips the flow for a node restored logged in.
+# An interrupted snapshot replacement may leave only the previous copy.
 state="$SDK_STATE_DIR/tailscale"
 if [ ! -d "$state" ] && [ -d "$SDK_STATE_DIR/.tailscale.previous" ]; then
   state="$SDK_STATE_DIR/.tailscale.previous"
 fi
 if [ -d "$state" ]; then
+  # The enabled daemon may already have started from the base snapshot.
   systemctl stop tailscaled.service
   rm -rf -- /var/lib/tailscale
   install -d --mode=700 /var/lib/tailscale
