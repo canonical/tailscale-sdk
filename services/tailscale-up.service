@@ -6,7 +6,8 @@ Requires=tailscaled.service
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-LoadCredential=tailscale.auth-key:@SDK_SYSTEMD_SECRET_SOCKET@
+Environment="SDK=@SDK@"
+LoadCredential=tailnet.auth-key:@SDK_SYSTEMD_SECRET_SOCKET@
 ExecStart=@SDK@/tailscale-up
 
 [Install]
