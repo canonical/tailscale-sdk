@@ -2,14 +2,17 @@
 
 set -euo pipefail
 
-# Re-enter the pre-refresh node state. Setup-base has already enabled
-# the daemon but deliberately not started it, so restoring merges the
-# saved state before the daemon first runs. Starting it here lets the
-# dependency graph decide what happens next: tailscale-auth.service's
-# ExecCondition asks the daemon whether login is needed and skips the
-# whole flow for a node restored logged in.
+# Stop the daemon before replacing its state, even if it started early.
+# Starting it here lets the dependency graph decide what happens next:
+# tailscale-auth.service's ExecCondition asks whether login is needed and
+# skips the flow for a node restored logged in.
 state="$SDK_STATE_DIR/tailscale"
+if [ ! -d "$state" ] && [ -d "$SDK_STATE_DIR/.tailscale.previous" ]; then
+  state="$SDK_STATE_DIR/.tailscale.previous"
+fi
 if [ -d "$state" ]; then
+  systemctl stop tailscaled.service
+  rm -rf -- /var/lib/tailscale
   install -d --mode=700 /var/lib/tailscale
   cp -a "$state/." /var/lib/tailscale/
   # Saved state from earlier SDK versions carries a provisioned

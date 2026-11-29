@@ -2,16 +2,34 @@
 
 set -euo pipefail
 
-# The Tailscale node state lives in the container filesystem, which a
-# refresh rebuilds, so preserve it in the SDK state directory. Copying
-# whenever the daemon has a state directory also covers logged-out
-# nodes: their state round-trips to the same logged-out result, and
-# the authentication flow re-runs by itself. Stopping the daemon
-# first keeps the state files quiescent for the copy, and keeps the
-# refresh out of tailscale-stop's shutdown-time deregistration: the
-# daemon is gone long before the teardown shutdown runs.
-if [ -d /var/lib/tailscale ]; then
-  systemctl stop tailscaled.service
-  mkdir -p "$SDK_STATE_DIR"
-  cp -a /var/lib/tailscale "$SDK_STATE_DIR/"
+# Recover the previous snapshot if a prior replacement was interrupted.
+state="$SDK_STATE_DIR/tailscale"
+previous="$SDK_STATE_DIR/.tailscale.previous"
+mkdir -p "$SDK_STATE_DIR"
+if [ -d "$previous" ]; then
+  if [ -e "$state" ]; then
+    rm -rf -- "$previous"
+  else
+    mv -- "$previous" "$state"
+  fi
 fi
+
+snapshot=$(mktemp -d "$SDK_STATE_DIR/.tailscale.XXXXXXXX")
+trap 'rm -rf -- "$snapshot"' EXIT
+
+# Stopping first keeps the copied state quiescent during refresh.
+systemctl stop tailscaled.service
+if [ -d /var/lib/tailscale ]; then
+  cp -a /var/lib/tailscale/. "$snapshot/"
+fi
+
+if [ -e "$state" ]; then
+  mv -- "$state" "$previous"
+fi
+if ! mv -- "$snapshot" "$state"; then
+  if [ -d "$previous" ]; then
+    mv -- "$previous" "$state"
+  fi
+  exit 1
+fi
+rm -rf -- "$previous"
