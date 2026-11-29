@@ -107,20 +107,6 @@ parts:
       install -Dm755 "$PACKAGE_DIR/tailscaled" \
         "$CRAFT_PART_INSTALL/bin/tailscaled"
 
-  workshop-tailnet:
-    plugin: nil
-    source: .
-    source-type: local
-    build-snaps:
-      - go/1.27/stable
-    override-build: |
-      set -euo pipefail
-      export CGO_ENABLED=0
-      export GOFLAGS=-buildvcs=false
-      GOARCH="$CRAFT_ARCH_BUILD_FOR" go build -trimpath \
-        -o "$CRAFT_PART_INSTALL/bin/workshop-tailnet" \
-        ./cmd/workshop-tailnet
-
   services:
     plugin: dump
     source: services
