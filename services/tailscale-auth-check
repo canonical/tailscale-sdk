@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if status=$("$SDK/bin/tailscale" status --peers=false); then
+  exit 0
+else
+  status_code=$?
+fi
+
+if [ "$status_code" -ne 1 ]; then
+  echo "Tailscale status failed with exit code $status_code" >&2
+  exit 1
+fi
+
+case "$status" in
+  "Logged out."|"Logged out."$'\n'*)
+    systemctl start tailscale-up.service
+    ;;
+  "Tailscale is stopped."|"Machine is not yet approved by tailnet admin.")
+    ;;
+  *)
+    echo "Unable to determine Tailscale login state; see the tailscaled journal" >&2
+    exit 1
+    ;;
+esac

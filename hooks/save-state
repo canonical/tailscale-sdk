@@ -17,7 +17,12 @@ fi
 snapshot=$(mktemp -d "$SDK_STATE_DIR/.tailscale.XXXXXXXX")
 trap 'rm -rf -- "$snapshot"' EXIT
 
-# Stopping first keeps the copied state quiescent during refresh.
+# Stop authentication before stopping the daemon so it cannot restart it.
+if [ -f /etc/systemd/system/tailscale-auth-check.timer ]; then
+  systemctl stop tailscale-auth-check.timer
+  systemctl stop tailscale-auth-check.service
+  systemctl stop tailscale-up.service
+fi
 systemctl stop tailscaled.service
 if [ -d /var/lib/tailscale ]; then
   cp -a /var/lib/tailscale/. "$snapshot/"

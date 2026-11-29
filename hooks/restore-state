@@ -7,6 +7,11 @@ state="$SDK_STATE_DIR/tailscale"
 if [ ! -d "$state" ] && [ -d "$SDK_STATE_DIR/.tailscale.previous" ]; then
   state="$SDK_STATE_DIR/.tailscale.previous"
 fi
+if [ -f /etc/systemd/system/tailscale-auth-check.timer ]; then
+  systemctl stop tailscale-auth-check.timer
+  systemctl stop tailscale-auth-check.service
+  systemctl stop tailscale-up.service
+fi
 if [ -d "$state" ]; then
   # The enabled daemon may already have started from the base snapshot.
   systemctl stop tailscaled.service

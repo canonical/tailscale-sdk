@@ -1,9 +1,0 @@
-[Unit]
-Description=Watch for Tailscale auth key credential
-
-[Path]
-PathExists=/etc/credstore/tailscale.auth-key
-Unit=tailscale-up.service
-
-[Install]
-WantedBy=multi-user.target
