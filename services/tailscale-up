@@ -4,7 +4,8 @@ set -euo pipefail
 CRED_FILE="${CREDENTIALS_DIRECTORY:-}/tailnet.auth-key"
 
 if [[ -s "$CRED_FILE" ]]; then
-  exec $SDK/bin/tailscale up --auth-key="file:${CRED_FILE}" "$@"
+  exec "$SDK/bin/tailscale" up --auth-key="file:${CRED_FILE}" --timeout=30s "$@"
 fi
 
+echo "No Tailscale auth key received; see the workshop-secret journal for lookup details" >&2
 exit 0
