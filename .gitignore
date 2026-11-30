@@ -4,8 +4,5 @@
 # spread reuse state
 .spread-reuse.yaml
 
-# local CLI builds
-/workshop-tailnet
-
 # Workshop runtime state
 .workshop.lock
