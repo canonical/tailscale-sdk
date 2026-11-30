@@ -1,0 +1,4 @@
+name: test-tailnet-state
+base: ${BASE}
+sdks:
+  - name: try-tailnet

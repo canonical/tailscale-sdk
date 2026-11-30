@@ -1,0 +1,19 @@
+summary: Preserve Tailscale state across workshop refresh
+
+prepare: |
+  envsubst '${BASE}' <workshop.yaml.in >workshop.yaml
+  workshop launch
+
+restore: |
+  workshop remove || true
+
+execute: |
+  workshop exec -- sudo sh -c 'printf "%s\n" "state-round-trip" > /var/lib/tailscale/spread-state'
+  workshop refresh
+  workshop info | MATCH 'status:\s+ready'
+  workshop exec -- sudo cat /var/lib/tailscale/spread-state | MATCH '^state-round-trip$'
+  workshop exec -- systemctl is-active --quiet tailscaled.service
+
+debug: |
+  workshop info || true
+  workshop exec -- sudo journalctl --no-pager -u tailscaled.service || true
