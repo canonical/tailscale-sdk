@@ -1,24 +1,21 @@
 [Unit]
-Description=Tailscale daemon
-After=network.target
-# Pull the authentication service in whenever the daemon starts: its
-# ExecCondition asks the daemon whether login is needed, so the flow
-# runs exactly when it should, including after container restarts.
-Wants=tailscale-auth.service
-StartLimitIntervalSec=0
+Description=Tailscale node agent
+Wants=network-pre.target
+After=network-pre.target NetworkManager.service systemd-resolved.service
 
 [Service]
-Type=simple
-StateDirectory=tailscale
-RuntimeDirectory=tailscale
-ExecStart=/var/lib/workshop/sdk/tailnet/bin/tailscaled \
-    --state=/var/lib/tailscale/tailscaled.state \
-    --statedir=/var/lib/tailscale \
-    --socket=/run/tailscale/tailscaled.sock \
-    --tun=tailscale0
-ExecStop=/var/lib/workshop/sdk/tailnet/tailscale-stop
+ExecStart=@SDK@/bin/tailscaled --state=/var/lib/tailscale/tailscaled.state --socket=/run/tailscale/tailscaled.sock
+ExecStopPost=@SDK@/bin/tailscaled --cleanup
+
 Restart=on-failure
-RestartSec=2
+
+RuntimeDirectory=tailscale
+RuntimeDirectoryMode=0755
+StateDirectory=tailscale
+StateDirectoryMode=0700
+CacheDirectory=tailscale
+CacheDirectoryMode=0750
+Type=notify
 
 [Install]
 WantedBy=multi-user.target
