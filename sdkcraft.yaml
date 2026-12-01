@@ -8,7 +8,6 @@ description: |
   MagicDNS names, is reachable from inside the workshop container.
 license: BSD-3-Clause
 build-base: ubuntu@26.04
-version: "1.0"
 platforms:
   amd64:
     build-on: [amd64]
@@ -31,6 +30,7 @@ parts:
       set -euo pipefail
 
       version=$(cat "$CRAFT_PROJECT_DIR/VERSION")
+      craftctl set version="$version"
       platform=$CRAFT_ARCH_BUILD_FOR
       tailscale_url="https://pkgs.tailscale.com/stable/tailscale_${version}_${platform}.tgz"
 
