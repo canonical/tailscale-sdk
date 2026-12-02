@@ -1,9 +1,3 @@
-# SPDX-License-Identifier: GPL-3.0-only
-# Copyright 2026 Canonical Ltd.
-#
-# Uploads to edge on the latest track using staging credentials. Promote to
-# production only after the SDK is ready for release.
-
 name: Build and Upload SDK
 
 on:
