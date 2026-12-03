@@ -38,6 +38,17 @@ parts:
       tailscale_url="https://pkgs.tailscale.com/stable/tailscale_${version}_${platform}.tgz"
 
       curl -fsSL "$tailscale_url" -o "$CRAFT_PART_SRC/tailscale_${version}_${platform}.tgz"
+      curl -fsSL "${tailscale_url}.sha256" -o "$CRAFT_PART_SRC/tailscale_${version}_${platform}.tgz.sha256"
+
+      computed_sum=$(sha256sum "$CRAFT_PART_SRC/tailscale_${version}_${platform}.tgz")
+      computed_sum=${computed_sum%% *}
+      actual_sum=$(cat "$CRAFT_PART_SRC/tailscale_${version}_${platform}.tgz.sha256")
+
+      if [[ "$computed_sum" != "$actual_sum" ]]; then
+        echo "Tailscale binary checksum does not match expected checksum."
+        rm -rf "$CRAFT_PART_SRC/tailscale_${version}_${platform}.tgz"
+        exit 1
+      fi
     override-build: |
       set -euo pipefail
 
