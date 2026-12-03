@@ -12,9 +12,6 @@ sed -i "s|@SDK@|${SDK}|g" /etc/systemd/system/tailscale-up.service
 sed -i "s|@SDK@|${SDK}|g" /etc/systemd/system/tailscale-auth-check.service
 sed -i "s|@SDK_SYSTEMD_SECRET_SOCKET@|${SDK_SYSTEMD_SECRET_SOCKET}|g" /etc/systemd/system/tailscale-up.service
 
-systemctl daemon-reload
-systemctl enable tailscaled.service
-
 cat <<EOF >/etc/profile.d/tailscale.sh
 export PATH="${SDK}/bin:\$PATH"
 EOF
