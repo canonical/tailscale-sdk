@@ -1,7 +1,5 @@
 #!/bin/bash
 
-set -euo pipefail
-
 if [[ ! -f "${SDK}/bin/tailscale" ]]; then
   workshopctl set-health --code="tailscale-not-installed" error "Tailscale CLI not installed"
   exit 0
