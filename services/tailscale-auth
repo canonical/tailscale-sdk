@@ -14,7 +14,13 @@ fi
 
 case "$status" in
   "Logged out."|"Logged out."$'\n'*)
-    systemctl start tailscale-up.service
+    cred_file="${CREDENTIALS_DIRECTORY:-}/tailnet.auth-key"
+
+    if [[ -s "$cred_file" ]]; then
+      exec "$SDK/bin/tailscale" up --auth-key="file:${cred_file}" --timeout=30s
+    fi
+
+    echo "No Tailscale auth key received; see the workshop-secret journal for lookup details" >&2
     ;;
   "Tailscale is stopped."|"Machine is not yet approved by tailnet admin.")
     ;;
