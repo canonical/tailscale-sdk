@@ -3,14 +3,12 @@
 set -euo pipefail
 
 install -D -m 0644 "$SDK/tailscaled.service" /etc/systemd/system/tailscaled.service
-install -D -m 0644 "$SDK/tailscale-up.service" /etc/systemd/system/tailscale-up.service
-install -D -m 0644 "$SDK/tailscale-auth-check.service" /etc/systemd/system/tailscale-auth-check.service
-install -D -m 0644 "$SDK/tailscale-auth-check.timer" /etc/systemd/system/tailscale-auth-check.timer
+install -D -m 0644 "$SDK/tailscale-auth.service" /etc/systemd/system/tailscale-auth.service
+install -D -m 0644 "$SDK/tailscale-auth.timer" /etc/systemd/system/tailscale-auth.timer
 
 sed -i "s|@SDK@|${SDK}|g" /etc/systemd/system/tailscaled.service
-sed -i "s|@SDK@|${SDK}|g" /etc/systemd/system/tailscale-up.service
-sed -i "s|@SDK@|${SDK}|g" /etc/systemd/system/tailscale-auth-check.service
-sed -i "s|@SDK_SYSTEMD_SECRET_SOCKET@|${SDK_SYSTEMD_SECRET_SOCKET}|g" /etc/systemd/system/tailscale-up.service
+sed -i "s|@SDK@|${SDK}|g" /etc/systemd/system/tailscale-auth.service
+sed -i "s|@SDK_SYSTEMD_SECRET_SOCKET@|${SDK_SYSTEMD_SECRET_SOCKET}|g" /etc/systemd/system/tailscale-auth.service
 
 cat <<EOF >/etc/profile.d/tailscale.sh
 export PATH="${SDK}/bin:\$PATH"

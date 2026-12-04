@@ -17,8 +17,8 @@ if ! systemctl is-active --quiet tailscaled.service; then
   exit 0
 fi
 
-if ! systemctl enable --now tailscale-auth-check.timer; then
-  workshopctl set-health --code="tailscale-auth-check-not-running" error "Tailscale authentication timer could not start"
+if ! systemctl enable --now tailscale-auth.timer; then
+  workshopctl set-health --code="tailscale-aut-not-running" error "Tailscale authentication timer could not start"
   exit 0
 fi
 

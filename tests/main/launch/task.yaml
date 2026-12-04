@@ -11,7 +11,7 @@ execute: |
   workshop info | MATCH 'status:\s+ready'
   workshop exec -- bash -lc 'tailscale version' | head -n 1 | MATCH "^${EXPECTED_VERSION//./\\.}$"
   workshop exec -- systemctl is-active --quiet tailscaled.service
-  workshop exec -- systemctl is-active --quiet tailscale-auth-check.timer
+  workshop exec -- systemctl is-active --quiet tailscale-auth.timer
   status=0
   workshop exec -- bash -lc 'tailscale status --peers=false' >status.txt 2>&1 || status=$?
   test "$status" -eq 1
@@ -19,4 +19,4 @@ execute: |
 
 debug: |
   workshop info || true
-  workshop exec -- sudo journalctl --no-pager -u tailscaled.service -u tailscale-auth-check.service -u tailscale-up.service || true
+  workshop exec -- sudo journalctl --no-pager -u tailscaled.service -u tailscale-auth.service || true
