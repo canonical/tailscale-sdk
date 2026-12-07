@@ -10,6 +10,12 @@ sed -i "s|@SDK@|${SDK}|g" /etc/systemd/system/tailscaled.service
 sed -i "s|@SDK@|${SDK}|g" /etc/systemd/system/tailscale-auth.service
 sed -i "s|@SDK_SYSTEMD_SECRET_SOCKET@|${SDK_SYSTEMD_SECRET_SOCKET}|g" /etc/systemd/system/tailscale-auth.service
 
+# tailscale-auth uses jq to parse `tailscale status --json`, which is not preinstalled on ubuntu@22.04.
+if ! command -v jq >/dev/null 2>&1; then
+  apt-get update
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends jq
+fi
+
 cat <<EOF >/etc/profile.d/tailscale.sh
 export PATH="${SDK}/bin:\$PATH"
 EOF
