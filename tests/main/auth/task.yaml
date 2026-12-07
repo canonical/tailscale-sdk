@@ -1,0 +1,39 @@
+summary: Preserve Tailscale authentication across workshop restore
+
+environment:
+  TS_AUTH_KEY: '$(HOST: echo "${TS_AUTH_KEY:-}")'
+
+prepare: |
+  envsubst '${BASE}' <workshop.yaml.in >workshop.yaml
+  workshop launch
+
+restore: |
+  workshop exec -- sudo tailscale logout || true
+  workshop remove || true
+
+execute: |
+  # Disable xtrace so Spread's command tracing does not log TS_AUTH_KEY.
+  { set +x; } 2>/dev/null
+  if [[ -z "${TS_AUTH_KEY:-}" ]]; then
+    echo "TS_AUTH_KEY environment variable is required" >&2
+    exit 1
+  fi
+  # Pass the key via a file so it is not exposed in process arguments or command traces.
+  printf '%s' "$TS_AUTH_KEY" | workshop exec -- tee /tmp/ts-auth-key >/dev/null
+  set -x
+
+  workshop exec -- sudo tailscale up --auth-key="file:/tmp/ts-auth-key" --timeout=30s
+  workshop exec -- rm -f /tmp/ts-auth-key
+
+  workshop info | MATCH 'status:\s+ready'
+  workshop exec -- bash -lc 'tailscale status --peers=false --json | jq -r .BackendState' | MATCH '^Running$'
+
+  workshop restore
+  workshop info | MATCH 'status:\s+ready'
+  workshop exec -- systemctl is-active --quiet tailscaled.service
+  workshop exec -- systemctl is-active --quiet tailscale-auth.timer
+  workshop exec -- bash -lc 'tailscale status --peers=false --json | jq -r .BackendState' | MATCH '^Running$'
+
+debug: |
+  workshop info || true
+  workshop exec -- sudo journalctl --no-pager -u tailscaled.service -u tailscale-auth.service || true
