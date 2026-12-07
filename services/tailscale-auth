@@ -2,7 +2,7 @@
 set -euo pipefail
 
 status_code=0
-status_json=$("$SDK/bin/tailscale" status --peers=false --json) || status_code=$?
+status_json=$(tailscale status --peers=false --json) || status_code=$?
 
 if [ "$status_code" -ne 0 ]; then
   echo "Tailscale status failed with exit code $status_code" >&2
@@ -20,7 +20,7 @@ case "$backend_state" in
   cred_file="${CREDENTIALS_DIRECTORY:-}/tailnet.auth-key"
 
   if [[ -s "$cred_file" ]]; then
-    "$SDK/bin/tailscale" up --auth-key="file:${cred_file}" --timeout=30s
+    tailscale up --auth-key="file:${cred_file}" --timeout=30s
     systemctl stop tailscale-auth.timer
     exit 0
   fi
