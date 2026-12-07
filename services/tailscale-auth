@@ -1,19 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if status=$("$SDK/bin/tailscale" status --peers=false); then
-  exit 0
-else
-  status_code=$?
-fi
+status_code=0
+status_json=$("$SDK/bin/tailscale" status --peers=false --json) || status_code=$?
 
-if [ "$status_code" -ne 1 ]; then
+if [ "$status_code" -ne 0 ]; then
   echo "Tailscale status failed with exit code $status_code" >&2
   exit 1
 fi
 
-case "$status" in
-"Logged out." | "Logged out."$'\n'*)
+backend_state=$(jq -r '.BackendState // empty' <<<"$status_json")
+
+case "$backend_state" in
+"Running" | "Starting")
+  exit 0
+  ;;
+"NeedsLogin")
   cred_file="${CREDENTIALS_DIRECTORY:-}/tailnet.auth-key"
 
   if [[ -s "$cred_file" ]]; then
@@ -23,8 +25,8 @@ case "$status" in
   echo "No Tailscale auth key received; see the workshop-secret journal for lookup details" >&2
   exit 1
   ;;
-"Tailscale is stopped." | "Machine is not yet approved by tailnet admin.")
-  echo "Tailscale stopped or awaiting approaval" >&2
+"Stopped" | "NeedsMachineAuth")
+  echo "Tailscale stopped or awaiting approval" >&2
   exit 1
   ;;
 *)
