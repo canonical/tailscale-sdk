@@ -8,8 +8,9 @@ restore: |
   workshop remove || true
 
 execute: |
+  # Write a sentinel file to the mounted state directory to verify persistence across restore.
   workshop exec -- sudo sh -c 'printf "%s\n" "state-round-trip" > /var/lib/tailscale/spread-state'
-  workshop refresh
+  workshop restore
   workshop info | MATCH 'status:\s+ready'
   workshop exec -- sudo cat /var/lib/tailscale/spread-state | MATCH '^state-round-trip$'
   workshop exec -- systemctl is-active --quiet tailscaled.service
