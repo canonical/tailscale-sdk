@@ -13,19 +13,22 @@ if [ "$status_code" -ne 1 ]; then
 fi
 
 case "$status" in
-  "Logged out."|"Logged out."$'\n'*)
-    cred_file="${CREDENTIALS_DIRECTORY:-}/tailnet.auth-key"
+"Logged out." | "Logged out."$'\n'*)
+  cred_file="${CREDENTIALS_DIRECTORY:-}/tailnet.auth-key"
 
-    if [[ -s "$cred_file" ]]; then
-      exec "$SDK/bin/tailscale" up --auth-key="file:${cred_file}" --timeout=30s
-    fi
+  if [[ -s "$cred_file" ]]; then
+    exec "$SDK/bin/tailscale" up --auth-key="file:${cred_file}" --timeout=30s
+  fi
 
-    echo "No Tailscale auth key received; see the workshop-secret journal for lookup details" >&2
-    ;;
-  "Tailscale is stopped."|"Machine is not yet approved by tailnet admin.")
-    ;;
-  *)
-    echo "Unable to determine Tailscale login state; see the tailscaled journal" >&2
-    exit 1
-    ;;
+  echo "No Tailscale auth key received; see the workshop-secret journal for lookup details" >&2
+  exit 1
+  ;;
+"Tailscale is stopped." | "Machine is not yet approved by tailnet admin.")
+  echo "Tailscale stopped or awaiting approaval" >&2
+  exit 1
+  ;;
+*)
+  echo "Unable to determine Tailscale login state; see the tailscaled journal" >&2
+  exit 1
+  ;;
 esac
