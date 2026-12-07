@@ -1,0 +1,4 @@
+name: test-tailnet-auth
+base: ${BASE}
+sdks:
+  - name: try-tailnet
