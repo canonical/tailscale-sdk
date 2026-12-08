@@ -1,11 +1,11 @@
 #!/bin/bash
 
-if [[ ! -f "/usr/local/bin/tailscale" ]]; then
+if ! command -v tailscale >/dev/null 2>&1; then
   workshopctl set-health --code="tailscale-not-installed" error "Tailscale CLI not installed"
   exit 0
 fi
 
-if [[ ! -f "/usr/local/bin/tailscaled" ]]; then
+if ! command -v tailscaled >/dev/null 2>&1; then
   workshopctl set-health --code="tailscaled-not-installed" error "Tailscale daemon not installed"
   exit 0
 fi
