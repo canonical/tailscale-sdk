@@ -5,7 +5,7 @@ status_code=0
 status_json=$(tailscale status --peers=false --json) || status_code=$?
 
 if [ "$status_code" -ne 0 ]; then
-  echo "Tailscale status failed with exit code $status_code" >&2
+  echo "Failed to query Tailscale status (exit code $status_code); check 'journalctl -u tailscaled.service'" >&2
   exit 1
 fi
 
@@ -13,6 +13,7 @@ backend_state=$(jq -r '.BackendState // empty' <<<"$status_json")
 
 case "$backend_state" in
 "Running" | "Starting")
+  echo "Tailscale is already authenticated (state: $backend_state); stopping tailscale-auth.timer"
   systemctl stop tailscale-auth.timer
   exit 0
   ;;
@@ -21,19 +22,24 @@ case "$backend_state" in
 
   if [[ -s "$cred_file" ]]; then
     tailscale up --auth-key="file:${cred_file}" --timeout=30s
+    echo "Tailscale authenticated with auth-key; stopping tailscale-auth.timer"
     systemctl stop tailscale-auth.timer
     exit 0
   fi
 
-  echo "Tailscale auth key is not available; see \`workshop changes\` for details" >&2
+  echo "Tailscale auth key not available; connect the auth-key plug (see 'workshop changes' for secret lookup details) or run 'sudo tailscale up'" >&2
   exit 1
   ;;
-"Stopped" | "NeedsMachineAuth")
-  echo "Tailscale stopped or awaiting approval" >&2
+"Stopped")
+  echo "Tailscale is stopped; run 'sudo tailscale up' to start it" >&2
+  exit 1
+  ;;
+"NeedsMachineAuth")
+  echo "Tailscale node is awaiting approval from a tailnet admin" >&2
   exit 1
   ;;
 *)
-  echo "Unable to determine Tailscale login state; see the tailscaled journal" >&2
+  echo "Unexpected Tailscale state '${backend_state:-<empty>}'; check 'journalctl -u tailscaled.service'" >&2
   exit 1
   ;;
 esac
