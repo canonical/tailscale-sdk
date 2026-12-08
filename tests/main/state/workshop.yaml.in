@@ -1,4 +1,4 @@
-name: test-tailnet-state
+name: test-tailscale-state
 base: ${BASE}
 sdks:
-  - name: try-tailnet
+  - name: try-tailscale

@@ -6,5 +6,5 @@ After=tailscaled.service
 [Service]
 Type=oneshot
 Environment="SDK=@SDK@"
-LoadCredential=tailnet.auth-key:@SDK_SYSTEMD_SECRET_SOCKET@
+LoadCredential=tailscale.auth-key:@SDK_SYSTEMD_SECRET_SOCKET@
 ExecStart=@SDK@/tailscale-auth
