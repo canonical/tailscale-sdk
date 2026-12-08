@@ -25,7 +25,7 @@ case "$backend_state" in
     exit 0
   fi
 
-  echo "No Tailscale auth key received; see the workshop-secret journal for lookup details" >&2
+  echo "Tailscale auth key is not available; see \`workshop changes\` for details" >&2
   exit 1
   ;;
 "Stopped" | "NeedsMachineAuth")
