@@ -19,7 +19,7 @@ platforms:
 plugs:
   auth-key:
     interface: secret
-  tailscale-state:
+  state:
     interface: mount
     workshop-target: /var/lib/tailscale
 

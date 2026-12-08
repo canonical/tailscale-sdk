@@ -19,7 +19,7 @@ sdks:
           service: tailscale
           account: workshop
   - name: tailnet
-    channel: "latest/stable"
+    channel: latest/stable
 ```
 
 The system slot identifies the host keyring entry; it does not contain the key.
@@ -28,7 +28,6 @@ The system slot identifies the host keyring entry; it does not contain the key.
 
 ### Prerequisites
 
-Use Workshop 0.9.8 or later and an unlocked host Secret Service keyring.
 Create a [Tailscale auth key](https://tailscale.com/docs/features/access-control/auth-keys)
 and store it on the host with `secret-tool` (`libsecret-tools`):
 
@@ -46,12 +45,22 @@ secret plug:
 ```bash
 workshop launch
 workshop connect dev/tailnet:auth-key dev/system:tailscale-key
-workshop exec dev -- bash -lc 'tailscale status'
+workshop exec dev -- tailscale status
 ```
 
-Authentication is retried periodically after connection; tailnet approval may
-also be required. Tailscale state survives workshop updates, and the secret
-connection survives refreshes unless its lookup changes.
+On `launch`, `refresh`, or `restore`, `tailscale-auth.timer` checks every
+60 seconds and authenticates with the connected `auth-key` (if present);
+once Tailscale is authenticated (either via the auth key or manually with
+`sudo tailscale up`), the timer stops so a later `tailscale logout` stays
+logged out. Tailnet approval may also be required depending on your tailnet
+settings.
+
+Tailscale state (`/var/lib/tailscale`) persists across `workshop refresh`
+and `workshop restore` via the `state` mount, and the secret
+connection survives refreshes unless its lookup changes. If you want
+workshop nodes removed from your tailnet automatically after `workshop stop`
+or `workshop remove`, use an **ephemeral** (and **reusable**, if shared)
+auth key.
 
 The connected key is accessible to **all processes in the workshop**. Disconnect
 it when not needed, including before running an autonomous agent that should
@@ -65,6 +74,14 @@ not have access.
 - Purpose: A Tailscale auth key for joining the tailnet.
 - Connection: Manual, using `workshop connect` as shown above; it never
   connects automatically.
+
+### `state`
+
+- Interface: `mount`
+- Workshop target: `/var/lib/tailscale`
+- Purpose: Persists `tailscaled` node state across workshop refreshes and
+  restores.
+- Connection: Managed automatically by Workshop.
 
 ## Slots (resources this SDK provides)
 
