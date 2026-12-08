@@ -17,7 +17,7 @@ case "$backend_state" in
   exit 0
   ;;
 "NeedsLogin")
-  cred_file="${CREDENTIALS_DIRECTORY:-}/tailnet.auth-key"
+  cred_file="${CREDENTIALS_DIRECTORY:-}/tailscale.auth-key"
 
   if [[ -s "$cred_file" ]]; then
     tailscale up --auth-key="file:${cred_file}" --timeout=30s

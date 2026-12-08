@@ -1,4 +1,4 @@
-name: test-tailnet-auth
+name: test-tailscale-auth
 base: ${BASE}
 sdks:
-  - name: try-tailnet
+  - name: try-tailscale

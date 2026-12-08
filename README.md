@@ -5,7 +5,7 @@ tailnet hosts, internal services, and MagicDNS names from the workshop.
 
 ## Reference workshop
 
-Once `tailnet` is available on the Store's `latest/stable` channel:
+Once `tailscale` is available on the Store's `latest/stable` channel:
 
 ```yaml
 name: dev
@@ -18,7 +18,7 @@ sdks:
         attributes:
           service: tailscale
           account: workshop
-  - name: tailnet
+  - name: tailscale
     channel: latest/stable
 ```
 
@@ -44,7 +44,7 @@ secret plug:
 
 ```bash
 workshop launch
-workshop connect dev/tailnet:auth-key dev/system:tailscale-key
+workshop connect dev/tailscale:auth-key dev/system:tailscale-key
 workshop exec dev -- tailscale status
 ```
 
