@@ -27,7 +27,7 @@ case "$backend_state" in
     exit 0
   fi
 
-  echo "Tailscale auth key not available; connect the auth-key plug (see 'workshop changes' for secret lookup details) or run 'sudo tailscale up'" >&2
+  echo "Tailscale auth key not available (see 'workshop changes' for details)" >&2
   exit 1
   ;;
 "Stopped")

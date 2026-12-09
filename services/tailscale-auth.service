@@ -1,5 +1,5 @@
 [Unit]
-Description=Authenticate Tailscale if it needs login
+Description=Authenticate Tailscale
 Requires=tailscaled.service
 After=tailscaled.service
 
