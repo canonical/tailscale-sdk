@@ -1,0 +1,16 @@
+# Separate RemainAfterExit unit ordered after tailscaled and network-online so
+# ExecStop runs tailscale logout on shutdown before the daemon or network
+# stops, without firing on tailscaled restart.
+[Unit]
+Description=Log out of Tailscale on shutdown
+Wants=tailscaled.service network-online.target
+After=tailscaled.service network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/true
+ExecStop=@SDK@/tailscale-logout
+
+[Install]
+WantedBy=multi-user.target
