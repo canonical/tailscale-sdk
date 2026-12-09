@@ -5,9 +5,11 @@ set -euo pipefail
 install -D -m 0644 "$SDK/tailscaled.service" /etc/systemd/system/tailscaled.service
 install -D -m 0644 "$SDK/tailscale-auth.service" /etc/systemd/system/tailscale-auth.service
 install -D -m 0644 "$SDK/tailscale-auth.timer" /etc/systemd/system/tailscale-auth.timer
+install -D -m 0644 "$SDK/tailscale-logout.service" /etc/systemd/system/tailscale-logout.service
 
 sed -i "s|@SDK@|${SDK}|g" /etc/systemd/system/tailscaled.service
 sed -i "s|@SDK@|${SDK}|g" /etc/systemd/system/tailscale-auth.service
+sed -i "s|@SDK@|${SDK}|g" /etc/systemd/system/tailscale-logout.service
 sed -i "s|@SDK_SYSTEMD_SECRET_SOCKET@|${SDK_SYSTEMD_SECRET_SOCKET}|g" /etc/systemd/system/tailscale-auth.service
 
 ln -sf "${SDK}/bin/tailscale" /usr/local/bin/tailscale
