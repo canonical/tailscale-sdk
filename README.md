@@ -29,7 +29,9 @@ The system slot identifies the host keyring entry; it does not contain the key.
 ### Prerequisites
 
 Create a [Tailscale auth key](https://tailscale.com/docs/features/access-control/auth-keys)
-and store it on the host with `secret-tool` (`libsecret-tools`):
+(enable **Reusable** if you want workshops to re-authenticate automatically
+after `workshop stop` → `workshop start`) and store it on the host with
+`secret-tool` (`libsecret-tools`):
 
 ```bash
 secret-tool store --label="Tailscale auth key" --collection=default service tailscale account workshop
@@ -48,19 +50,20 @@ workshop connect dev/tailscale:auth-key dev/system:tailscale-key
 workshop exec dev -- tailscale status
 ```
 
-On `launch`, `refresh`, or `restore`, `tailscale-auth.timer` checks every
-60 seconds and authenticates with the connected `auth-key` (if present);
-once Tailscale is authenticated (either via the auth key or manually with
-`sudo tailscale up`), the timer stops so a later `tailscale logout` stays
-logged out. Tailnet approval may also be required depending on your tailnet
-settings.
-
-Tailscale state (`/var/lib/tailscale`) persists across `workshop refresh`
-and `workshop restore` via the `state` mount, and the secret
-connection survives refreshes unless its lookup changes. If you want
-workshop nodes removed from your tailnet automatically after `workshop stop`
-or `workshop remove`, use an **ephemeral** (and **reusable**, if shared)
-auth key.
+- **Authentication (`tailscale-auth.timer`):** On `launch`, `start`, `refresh`,
+  or `restore`, `tailscale-auth.timer` checks every 10 seconds and authenticates
+  with the connected `auth-key` (if present). Once Tailscale is authenticated
+  (via the auth key or manually with `sudo tailscale up`), the timer stops so a
+  manual `tailscale logout` stays logged out. Tailnet approval may also be
+  required depending on your tailnet settings.
+- **Shutdown logout (`tailscale-logout.service`):** When a workshop stops or is
+  removed, `tailscale-logout.service` runs `tailscale logout` before the
+  network is torn down (when Tailscale is logged in). Single-use keys or
+  interactive `sudo tailscale up` logins will require re-authenticating on
+  `workshop start`.
+- **State persistence (`state` mount):** `/var/lib/tailscale` persists across
+  `workshop refresh` and `workshop restore`, and the secret connection survives
+  refreshes unless its lookup changes.
 
 The connected key is accessible to **all processes in the workshop**. Disconnect
 it when not needed, including before running an autonomous agent that should
