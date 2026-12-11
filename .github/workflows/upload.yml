@@ -29,6 +29,5 @@ jobs:
       runs-on: ${{ toJSON(matrix.runs-on) }}
       platforms: ${{ toJSON(matrix.platforms) }}
       platform-flag: "--platform"
-      risk: "stable"
     secrets:
       SDKCRAFT_STORE_CREDENTIALS: ${{ secrets.SDKCRAFT_STORE_CREDENTIALS_STAGING }}

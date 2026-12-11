@@ -1,5 +1,7 @@
 summary: Preserve Tailscale authentication across workshop refresh
 
+manual: true
+
 environment:
   TS_AUTH_KEY: '$(HOST: echo "${TS_AUTH_KEY:-}")'
 
