@@ -10,7 +10,7 @@ After=tailscaled.service network-online.target
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/bin/true
-ExecStop=@SDK@/tailscale-logout
+ExecStop=@SDK@/tailscale-session logout
 
 [Install]
 WantedBy=multi-user.target
