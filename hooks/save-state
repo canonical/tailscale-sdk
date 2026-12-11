@@ -1,0 +1,6 @@
+#!/bin/bash
+
+set -euo pipefail
+
+# Signal tailscale-logout to skip logging out during a refresh or restore.
+touch /run/tailscale-refresh

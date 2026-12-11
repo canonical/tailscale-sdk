@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [[ -e /run/tailscale-refresh ]]; then
+  rm -f /run/tailscale-refresh
+  echo "Workshop is refreshing; skipping Tailscale logout"
+  exit 0
+fi
+
 # Confirm tailscaled is active and logged in so shutdown does not fail or hang
 # on an already-logged-out node.
 if ! systemctl is-active --quiet tailscaled.service; then
