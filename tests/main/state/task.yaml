@@ -1,0 +1,22 @@
+summary: Preserve Tailscale state across workshop refresh
+
+prepare: |
+  envsubst '${BASE}' <workshop.yaml.in >workshop.yaml
+  workshop launch
+
+restore: |
+  workshop remove || true
+
+execute: |
+  # Write a sentinel file to the mounted state directory to verify persistence across refresh.
+  workshop exec -- sudo sh -c 'printf "%s\n" "state-round-trip" > /var/lib/tailscale/spread-state'
+  # Add a lightweight in-project SDK to workshop.yaml so `workshop refresh` rebuilds the workshop.
+  printf '  - name: project-refresh-trigger\n' >> workshop.yaml
+  workshop refresh
+  workshop info | MATCH 'status:\s+ready'
+  workshop exec -- sudo cat /var/lib/tailscale/spread-state | MATCH '^state-round-trip$'
+  workshop exec -- systemctl is-active --quiet tailscaled.service
+
+debug: |
+  workshop info || true
+  workshop exec -- sudo journalctl --no-pager -u tailscaled.service || true
